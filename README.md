@@ -1,64 +1,68 @@
-# Notification Service
 
-## 1. Overview
+# 🌱 AgriMeteo
 
-The Notification Service is a backend microservice of the AgriMeteo platform. Its main responsibility is to manage and send meteorological alerts and irrigation recommendations to farmers.
+## 📌 Project Description
 
-## 2. Responsibilities
+AgriMeteo is a smart agricultural weather management application designed to help farmers make better decisions using meteorological data and intelligent irrigation recommendations.
 
-- Receive weather alerts from Weather Service.
-- Receive irrigation recommendations from Irrigation Service.
-- Create and manage notifications.
-- Store notification history.
-- Manage notification preferences.
-- Allow users to consult and mark notifications as read.
+The project is based on a microservices architecture, with an Angular frontend and a Spring Boot backend.
 
-## 3. Technologies
+## 🏗️ Architecture
 
-- Programming Language: Java
-- Framework: Spring Boot
-- Database: PostgreSQL
-- ORM: Spring Data JPA / Hibernate
-- API: REST
-- Communication: REST and asynchronous messaging (proposed).
+- **Frontend:** Angular
+- **Backend:** Spring Boot
+- **Architecture:** Microservices
+- **Database:** PostgreSQL
 
-## 4. Main Components
+## ⚙️ Technologies Used
 
-- Notification
-- NotificationPreference
-- NotificationController
-- NotificationService
-- NotificationRepository
+### Frontend
+- Angular
+- TypeScript
+- HTML
+- CSS
 
-## 5. API Endpoints
+### Backend
+- Java
+- Spring Boot
+- Spring Data JPA
+- Maven
+- PostgreSQL
+- REST API
 
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | /api/notifications | Create notification |
-| GET | /api/notifications/user/{userId} | Get user notifications |
-| GET | /api/notifications/{id} | Get notification details |
-| PATCH | /api/notifications/{id}/read | Mark as read |
-| DELETE | /api/notifications/{id} | Delete notification |
-| GET | /api/notifications/preferences/{userId} | Get preferences |
-| PUT | /api/notifications/preferences/{userId} | Update preferences |
+## 🚀 Main Features
 
-## 6. Inter-Service Communication
+- Weather data management
+- Irrigation management
+- Irrigation recommendations
+- User management
+- File management
 
-### Asynchronous communication
-- Weather Service → Notification Service: WeatherAlertDetected
-- Irrigation Service → Notification Service: IrrigationRecommendationCreated
+## 👥 Project Team
 
-### Synchronous communication
-- Notification Service → User Service: Retrieve user information and preferences (if required).
+Developed as part of the 4SA project at ESPRIT.
 
-## 7. Database
+## ▶️ Installation
 
-PostgreSQL is used to store:
-- Notifications
-- Notification preferences
+Clone the repository:
 
-## 8. Development Status
+```bash
+git clone https://github.com/ilef-bahrouni/AgriMeteo-4SSA15-g1.git
+```
 
-Current phase: Architecture and design.
+Open the project in your IDE.
 
-Implementation: Pending.
+Install the frontend dependencies:
+
+```bash
+npm install
+```
+
+Run the Angular application:
+
+```bash
+ng serve
+```
+
+Run each Spring Boot microservice separately using Maven or IntelliJ IDEA.
+# AgriMeteo-4SSA15-g1
