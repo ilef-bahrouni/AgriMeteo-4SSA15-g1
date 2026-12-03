@@ -1,0 +1,460 @@
+{
+  "info": {
+    "_postman_id": "9d944a90-5033-4058-ad98-5305e0f043af",
+    "name": "AgriMeteo - Field Management Service",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "60494206",
+    "_collection_link": "https://go.postman.co/collection/60494206-9d944a90-5033-4058-ad98-5305e0f043af?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "01 - Create Parcel",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Parcel created successfully\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "",
+              "if (pm.response.code === 201) {",
+              "    const response = pm.response.json();",
+              "    pm.collectionVariables.set(\"parcel_id\", response.id);",
+              "}",
+              "",
+              "pm.test(\"Parcel ID is generated\", function () {",
+              "    pm.expect(pm.response.json().id).to.be.a(\"string\").and.not.be.empty;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"name\": \"North Field\",\n    \"description\": \"Agricultural wheat parcel\",\n    \"location\": \"Sousse, Tunisia\",\n    \"latitude\": 35.8256,\n    \"longitude\": 10.6369,\n    \"surfaceHectares\": 4.5,\n    \"soilType\": \"Clay\",\n    \"cropType\": \"Wheat\",\n    \"ownerId\": \"farmer-001\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/parcels",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "parcels"
+          ]
+        },
+        "description": "Generated from cURL: curl --request POST 'http://localhost:8082/api/parcels' \\\n--header 'Content-Type: application/json' \\\n--data '{\n    \"name\": \"North Field\",\n    \"description\": \"Agricultural wheat parcel\",\n    \"location\": \"Sousse, Tunisia\",\n    \"latitude\": 35.8256,\n    \"longitude\": 10.6369,\n    \"surfaceHectares\": 4.5,\n    \"soilType\": \"Clay\",\n    \"cropType\": \"Wheat\",\n    \"ownerId\": \"farmer-001\"\n}'"
+      },
+      "response": []
+    },
+    {
+      "name": "02 - Get All Parcels",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response contains the created parcel\", function () {",
+              "    const parcels = pm.response.json();",
+              "    pm.expect(parcels).to.be.an(\"array\");",
+              "    pm.expect(parcels.some(p =>",
+              "        p.id === pm.collectionVariables.get(\"parcel_id\")",
+              "    )).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/parcels",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "parcels"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "03 - Get Parcel By ID",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Correct parcel ID returned\", function () {",
+              "    pm.expect(pm.response.json().id)",
+              "        .to.eql(pm.collectionVariables.get(\"parcel_id\"));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/parcels/{{parcel_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "parcels",
+            "{{parcel_id}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "04 - Get Parcels By Owner",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Correct owner returned\", function () {",
+              "    const parcels = pm.response.json();",
+              "    pm.expect(parcels).to.be.an(\"array\").and.not.be.empty;",
+              "    pm.expect(parcels.every(p =>",
+              "        p.ownerId === \"farmer-001\"",
+              "    )).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/parcels/owner/farmer-001",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "parcels",
+            "owner",
+            "farmer-001"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "05 - Get Parcels By Crop Type",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Correct crop type returned\", function () {",
+              "    const parcels = pm.response.json();",
+              "    pm.expect(parcels).to.be.an(\"array\").and.not.be.empty;",
+              "    pm.expect(parcels.every(p =>",
+              "        p.cropType.toLowerCase() === \"wheat\"",
+              "    )).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/parcels/crop/Wheat",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "parcels",
+            "crop",
+            "Wheat"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "06 - Search Parcels By Name",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Search results match parcel name\", function () {",
+              "    const parcels = pm.response.json();",
+              "    pm.expect(parcels).to.be.an(\"array\").and.not.be.empty;",
+              "    pm.expect(parcels.every(p =>",
+              "        p.name.toLowerCase().includes(\"north\")",
+              "    )).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/parcels/search?name=North",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "parcels",
+            "search"
+          ],
+          "query": [
+            {
+              "key": "name",
+              "value": "North"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "07 - Update Parcel",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Parcel updated correctly\", function () {",
+              "    const parcel = pm.response.json();",
+              "",
+              "    pm.expect(parcel.id)",
+              "        .to.eql(pm.collectionVariables.get(\"parcel_id\"));",
+              "",
+              "    pm.expect(parcel.name).to.eql(\"North Field Updated\");",
+              "    pm.expect(parcel.surfaceHectares).to.eql(6.5);",
+              "    pm.expect(parcel.cropType).to.eql(\"Barley\");",
+              "    pm.expect(parcel.description)",
+              "        .to.eql(\"Updated agricultural parcel\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"name\": \"North Field Updated\",\r\n    \"description\": \"Updated agricultural parcel\",\r\n    \"location\": \"Sousse, Tunisia\",\r\n    \"latitude\": 35.8256,\r\n    \"longitude\": 10.6369,\r\n    \"surfaceHectares\": 6.5,\r\n    \"soilType\": \"Clay\",\r\n    \"cropType\": \"Barley\",\r\n    \"ownerId\": \"farmer-001\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/parcels/{{parcel_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "parcels",
+            "{{parcel_id}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "08 - Delete Parcel",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 204\", function () {",
+              "    pm.response.to.have.status(204);",
+              "});",
+              "",
+              "pm.test(\"Response body is empty\", function () {",
+              "    pm.expect(pm.response.text()).to.eql(\"\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/parcels/{{parcel_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "parcels",
+            "{{parcel_id}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "09 - Invalid Data Test",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 400\", function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "",
+              "pm.test(\"Validation errors are returned\", function () {",
+              "    const response = pm.response.json();",
+              "",
+              "    pm.expect(response.error).to.eql(\"Validation Failed\");",
+              "",
+              "    pm.expect(response.errors).to.have.property(\"name\");",
+              "    pm.expect(response.errors).to.have.property(\"latitude\");",
+              "    pm.expect(response.errors).to.have.property(\"longitude\");",
+              "    pm.expect(response.errors).to.have.property(\"surfaceHectares\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"name\": \"\",\r\n    \"description\": \"Invalid parcel test\",\r\n    \"location\": \"Sousse, Tunisia\",\r\n    \"latitude\": 100,\r\n    \"longitude\": 200,\r\n    \"surfaceHectares\": -5,\r\n    \"soilType\": \"Clay\",\r\n    \"cropType\": \"Wheat\",\r\n    \"ownerId\": \"farmer-001\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/parcels",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "parcels"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "10 - Parcel Not Found Test",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 404\", function () {",
+              "    pm.response.to.have.status(404);",
+              "});",
+              "",
+              "pm.test(\"Correct exception message returned\", function () {",
+              "    const response = pm.response.json();",
+              "",
+              "    pm.expect(response.error).to.eql(\"Not Found\");",
+              "    pm.expect(response.message).to.include(\"Parcel not found\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/parcels/000000000000000000000000",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "parcels",
+            "000000000000000000000000"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": ""
+    },
+    {
+      "key": "parcel_id",
+      "value": ""
+    }
+  ]
+}
