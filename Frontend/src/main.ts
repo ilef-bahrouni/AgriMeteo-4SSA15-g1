@@ -19,5 +19,5 @@ auth.start()
     ],
   }))
   .catch(() => {
-    document.body.textContent = 'Connexion impossible : verifiez que Keycloak est demarre sur http://localhost:8080.';
+    document.body.textContent = 'Connexion impossible : verifiez que Keycloak est demarre sur http://localhost:8180.';
   });
