@@ -1,0 +1,35 @@
+@startuml AgriMeteo_Service_Layers
+title Couches internes d'un microservice (exemple : Irrigation)
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam componentBackgroundColor #F5F8F3
+skinparam componentBorderColor #23613F
+[API Gateway] as gw
+queue "RabbitMQ" as mq
+[Field / Sensor] as other
+package "irrigation-service" {
+  [SecurityConfig\nvalidation du JWT] as sec
+  [Controllers\nAPI REST] as c
+  [Messaging\nconsommateurs] as l
+  [Services\nregles metier] as s
+  [RecommendationEngine] as e
+  [Clients OpenFeign] as f
+  [EventPublisher] as p
+  [Repositories\nSpring Data JPA] as r
+}
+database "irrigation_db" as db
+gw --> sec
+sec --> c
+c --> s
+mq --> l
+l --> e
+s --> e
+s --> f
+f --> other
+e --> p
+p --> mq : apres le commit
+s --> r
+e --> r
+l --> r
+r --> db
+@enduml

@@ -1,0 +1,30 @@
+@startuml AgriMeteo_Event_Sequence
+title Creation d'une parcelle : chaine d'evenements
+skinparam shadowing false
+skinparam defaultFontName Arial
+autonumber
+actor Agriculteur as A
+participant "API Gateway" as G
+participant Field as F
+participant Weather as W
+participant Pest as P
+participant Irrigation as I
+participant Notification as N
+A -> G : POST /api/parcels + JWT
+G -> F : route (JWT valide)
+F -> F : enregistre dans MongoDB
+F --> A : 201 Created
+F ->> W : FieldConfigured
+W -> W : lit la meteo, enregistre releve et previsions
+W ->> P : FieldWeatherUpdated
+P -> P : evalue le risque
+P ->> I : PestRiskAssessed
+I -> I : calcule la quantite d'eau
+I ->> N : AlertReadyToSend
+N -> N : verifie les preferences, enregistre
+N ->> I : NotificationSent
+A -> G : GET /api/notifications
+G -> N : route
+N --> A : 200 OK
+note over F, N : Chaque fleche ouverte passe par l'exchange RabbitMQ agrimeteo.events.\nL'agriculteur n'attend pas la fin de la chaine.
+@enduml

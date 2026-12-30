@@ -1,68 +1,59 @@
+# AgriMeteo
 
-# 🌱 AgriMeteo
+Plateforme de météo et d'irrigation agricole en architecture microservices. L'agriculteur crée une parcelle ; AgriMeteo relève la météo, évalue le risque de ravageurs, calcule un conseil d'irrigation et envoie une notification.
 
-## 📌 Project Description
+Mini-projet Architecture Web Distribuée, ESPRIT 2026-2027, classe 4SSA15, groupe 1.
 
-AgriMeteo is a smart agricultural weather management application designed to help farmers make better decisions using meteorological data and intelligent irrigation recommendations.
+## Équipe
 
-The project is based on a microservices architecture, with an Angular frontend and a Spring Boot backend.
+| Membre | Microservice | Base |
+|---|---|---|
+| Mohamed | Field Management | MongoDB |
+| Rayen | Weather | H2 |
+| Yassine | Sensor & Telemetry | PostgreSQL |
+| Ilef | Irrigation | PostgreSQL |
+| Ala | Notification | PostgreSQL |
+| Commun | Pest Management | MySQL |
+| Commun | User | MySQL |
+| Commun | API Gateway, Eureka, Keycloak, RabbitMQ, frontend | |
 
-## 🏗️ Architecture
+## Architecture
 
-- **Frontend:** Angular
-- **Backend:** Spring Boot
-- **Architecture:** Microservices
-- **Database:** PostgreSQL
+![Architecture logique](Documentation/Diagrams/images/AgriMeteo_Logical_Architecture.png)
 
-## ⚙️ Technologies Used
+**Technologies :** Java 21, Spring Boot 4.1.3, Spring Cloud 2025.1.5, OpenFeign, RabbitMQ, Keycloak, Angular 21, Docker Compose.
 
-### Frontend
-- Angular
-- TypeScript
-- HTML
-- CSS
+## Structure
 
-### Backend
-- Java
-- Spring Boot
-- Spring Data JPA
-- Maven
-- PostgreSQL
-- REST API
-
-## 🚀 Main Features
-
-- Weather data management
-- Irrigation management
-- Irrigation recommendations
-- User management
-- File management
-
-## 👥 Project Team
-
-Developed as part of the 4SA project at ESPRIT.
-
-## ▶️ Installation
-
-Clone the repository:
-
-```bash
-git clone https://github.com/ilef-bahrouni/AgriMeteo-4SSA15-g1.git
+```
+Backend/          7 microservices, eureka-server, api-gateway
+Frontend/         application Angular
+Documentation/    documents, Presentation/, Diagrams/
+docker/           realm Keycloak et création des bases
+tests/            test de bout en bout
+docker-compose.yml
 ```
 
-Open the project in your IDE.
+## Lancer le projet
 
-Install the frontend dependencies:
+Il faut Docker Desktop et un JDK 21.
 
-```bash
-npm install
+```bat
+copy .env.example .env
+notepad .env
+build-all.cmd
+docker compose up -d --build
 ```
 
-Run the Angular application:
+Remplacez chaque `changeme` dans `.env`, puis ouvrez http://localhost:4200. Comptes de démonstration : `ahmed` (admin) et `amine` (agriculteur), avec les mots de passe choisis dans `.env`.
 
-```bash
-ng serve
-```
+Détails et dépannage : [guide de démarrage](Documentation/AgriMeteo_Deployment_Guide.md).
 
-Run each Spring Boot microservice separately using Maven or IntelliJ IDEA.
-# AgriMeteo-4SSA15-g1
+## Documentation
+
+- [Architecture](Documentation/AgriMeteo_Architecture_Specification.md)
+- [API REST](Documentation/AgriMeteo_REST_API_Specification.md)
+- [Événements RabbitMQ](Documentation/AgriMeteo_RabbitMQ_Event_Contracts.md)
+- [Bases de données](Documentation/AgriMeteo_Database_Design.md)
+- [Rapport de tests](Documentation/AgriMeteo_Test_Report.md)
+- [Liste de validation et scénario de démonstration](Documentation/AgriMeteo_Validation_Checklist.md)

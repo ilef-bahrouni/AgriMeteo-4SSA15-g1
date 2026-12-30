@@ -1,0 +1,11 @@
+target/
+node_modules/
+dist/
+.angular/
+.idea/
+*.iml
+.vscode/
+.env
+data/
+*.exe
+__pycache__/

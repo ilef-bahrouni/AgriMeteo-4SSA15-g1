@@ -1,0 +1,75 @@
+@startuml AgriMeteo_Physical_Architecture
+title AgriMeteo - Architecture physique (diagramme de deploiement)
+left to right direction
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam nodeBackgroundColor #F5F8F3
+skinparam nodeBorderColor #23613F
+skinparam databaseBackgroundColor #FFF6DC
+skinparam databaseBorderColor #A67C00
+
+node "Poste client" as client {
+  artifact "Navigateur\napplication Angular" as browser
+}
+cloud "Open-Meteo\n(API externe)" as openmeteo
+
+node "Machine Docker (docker compose, reseau agrimeteo)" as host {
+  node "frontend\nnginx :4200" as front
+  node "keycloak :8080\nrealm agrimeteo" as kc
+  node "api-gateway :8095" as gw
+  node "eureka-server :8761" as eureka
+  queue "rabbitmq\nAMQP 5672 (interne)\nconsole :15672" as mq
+  node "field-management-service\n8082 (interne)" as field
+  node "weather-service\n8088 (interne)" as weather
+  node "pest-management-service\n8089 (interne)" as pest
+  node "irrigation-service\n8084 (interne)" as irr
+  node "notification-service\n8085 (interne)" as notif
+  node "sensor-service\n8086 (interne)" as sensor
+  node "user-service\n8083 (interne)" as user
+  node "mongodb" as mongo {
+    database "agrimeteo_field_management" as dbf
+ 
+}
+  node "mysql" as mysql {
+    database "user_db" as dbu
+    database "pest_db" as dbp
+ 
+}
+  node "postgres" as pg {
+    database "irrigation_db" as dbi
+    database "notification_db" as dbn
+    database "sensor_db" as dbs
+ 
+}
+  database "weatherdb\nH2 (fichier, volume)" as dbw
+}
+
+browser --> front : HTTP
+browser --> kc : OIDC + PKCE
+browser --> gw : HTTP/JSON + JWT
+gw ..> kc : cles JWKS
+gw --> field : HTTP
+gw --> weather : HTTP
+gw --> pest : HTTP
+gw --> irr : HTTP
+gw --> notif : HTTP
+gw --> sensor : HTTP
+gw --> user : HTTP
+field --> dbf : Mongo
+user --> dbu : JDBC
+pest --> dbp : JDBC
+irr --> dbi : JDBC
+notif --> dbn : JDBC
+sensor --> dbs : JDBC
+weather --> dbw : JDBC
+weather --> openmeteo : HTTPS
+
+note bottom of eureka
+  La Gateway et les 7 microservices
+  s'enregistrent dans Eureka.
+end note
+note bottom of mq
+  Clients AMQP : Field, Weather, Pest,
+  Irrigation, Notification, Sensor.
+end note
+@enduml

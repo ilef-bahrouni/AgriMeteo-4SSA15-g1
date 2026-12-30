@@ -1,0 +1,177 @@
+@startuml AgriMeteo_Analysis_Classes
+title AgriMeteo - Classes d'analyse par microservice
+hide methods
+hide circle
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam classBackgroundColor #F5F8F3
+skinparam classBorderColor #23613F
+skinparam packageStyle rectangle
+
+package "Field Management" {
+  class Parcelle {
+    nom
+    lieu
+    latitude, longitude
+    surface
+    typeDeSol
+    culture
+    proprietaire
+ 
+}
+}
+package "User" {
+  class ProfilUtilisateur {
+    identifiant
+    nomComplet
+    email
+    telephone
+    region
+    actif
+ 
+}
+}
+package "Weather" {
+  class ParcelleSuivie {
+    fieldId
+    nom, position
+    culture
+ 
+}
+  class ReleveMeteo {
+    date
+    temperature
+    humidite
+    vent, pluie
+    source
+ 
+}
+  class Prevision {
+    jour
+    temperatureMin, Max
+    pluie, ventMax
+ 
+}
+  ParcelleSuivie "0..1" -- "0..*" ReleveMeteo
+  ParcelleSuivie "1" -- "0..*" Prevision
+}
+package "Sensor & Telemetry" {
+  class Capteur {
+    code
+    type
+    fieldId
+    etat
+    dateInstallation
+ 
+}
+  class Mesure {
+    valeur
+    unite
+    date
+ 
+}
+  Capteur "1" -- "0..*" Mesure
+}
+package "Pest Management" {
+  class Ravageur {
+    nom
+    temperatureMin, Max
+    humiditeMin
+    traitementConseille
+ 
+}
+  class Observation {
+    fieldId
+    gravite
+    date
+    notes
+ 
+}
+  class Traitement {
+    fieldId
+    produit
+    datePulverisation
+    delaiHeures
+    etat
+ 
+}
+  class EvaluationRisque {
+    fieldId
+    niveau
+    ravageur
+    conseil
+    date
+ 
+}
+  Ravageur "1" -- "0..*" Observation
+}
+package "Irrigation" {
+  class Regle {
+    nom
+    seuilHumiditeSol
+    seuilTemperature
+    active
+ 
+}
+  class BesoinEnEau {
+    culture
+    stade
+    eauParJour
+    temperatureOptimale
+ 
+}
+  class Recommandation {
+    fieldId
+    quantiteEau
+    priorite
+    origine
+    etat
+ 
+}
+  class PlanIrrigation {
+    fieldId
+    debut, fin
+    quantiteEau
+    etat
+ 
+}
+  class IrrigationRealisee {
+    date
+    quantiteEau
+    duree
+ 
+}
+  class SystemeIrrigation {
+    fieldId
+    nom
+    methode
+    etat
+ 
+}
+  Regle "0..1" -- "0..*" Recommandation
+  Recommandation "0..1" -- "0..*" PlanIrrigation
+  PlanIrrigation "1" -- "0..*" IrrigationRealisee
+}
+package "Notification" {
+  class Notification {
+    userId
+    type
+    titre, message
+    priorite
+    etat
+ 
+}
+  class Preference {
+    userId
+    alertesMeteo
+    alertesIrrigation
+    alertesRavageurs
+    alertesCapteurs
+ 
+}
+}
+note bottom of Parcelle
+  fieldId et userId sont des identifiants
+  entre services, jamais des cles etrangeres.
+end note
+@enduml

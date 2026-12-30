@@ -1,0 +1,82 @@
+@startuml AgriMeteo_Use_Case_Global
+title AgriMeteo - Cas d'utilisation (vue globale)
+left to right direction
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam usecaseBackgroundColor #F5F8F3
+skinparam usecaseBorderColor #23613F
+actor "Agriculteur" as farmer
+actor "Administrateur" as admin
+actor "Capteur\n(simulateur)" as sensor
+actor "Open-Meteo" as provider
+farmer <|-- admin
+rectangle AgriMeteo {
+  usecase "Gerer ses parcelles" as U1
+  usecase "Consulter la meteo\nd'une parcelle" as U2
+  usecase "Gerer ses capteurs" as U3
+  usecase "Enregistrer une mesure" as U4
+  usecase "Declarer observations\net traitements" as U5
+  usecase "Consulter le risque ravageurs" as U6
+  usecase "Demander un conseil\nd'irrigation" as U7
+  usecase "Planifier et enregistrer\nl'irrigation" as U8
+  usecase "Consulter ses notifications" as U9
+  usecase "Gerer son profil\net ses preferences" as U10
+  usecase "S'authentifier (Keycloak)" as AUTH
+  usecase "Gerer les utilisateurs" as A1
+  usecase "Gerer ravageurs, regles\net besoins en eau" as A2
+}
+farmer --> U1
+farmer --> U2
+farmer --> U3
+farmer --> U5
+farmer --> U6
+farmer --> U7
+farmer --> U8
+farmer --> U9
+farmer --> U10
+admin --> A1
+admin --> A2
+sensor --> U4
+U2 --> provider
+U1 ..> AUTH : <<include>>
+U7 ..> AUTH : <<include>>
+A1 ..> AUTH : <<include>>
+note bottom of AUTH : Tous les cas d'utilisation humains\nincluent l'authentification.
+@enduml
+
+@startuml AgriMeteo_Use_Case_Irrigation
+title Cas d'utilisation detailles - Irrigation
+left to right direction
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam usecaseBackgroundColor #F5F8F3
+skinparam usecaseBorderColor #23613F
+actor "Agriculteur" as farmer
+actor "Administrateur" as admin
+actor "Capteur\n(simulateur)" as sensor
+farmer <|-- admin
+rectangle "Irrigation" {
+  usecase "Demander un conseil immediat" as G
+  usecase "Verifier la parcelle\n(Field Management)" as V
+  usecase "Lire l'humidite du sol\n(Sensor)" as S
+  usecase "Calculer la quantite d'eau" as C
+  usecase "Accepter ou refuser un conseil" as D
+  usecase "Creer un plan" as P
+  usecase "Lier le conseil suivi" as K
+  usecase "Enregistrer une irrigation" as R
+  usecase "Signaler un sol sec" as X
+  usecase "Gerer les regles\net besoins en eau" as Q
+}
+farmer --> G
+farmer --> D
+farmer --> P
+farmer --> R
+admin --> Q
+sensor --> X
+G ..> V : <<include>>
+G ..> S : <<include>>
+G ..> C : <<include>>
+X ..> C : <<include>>
+P ..> V : <<include>>
+K ..> P : <<extend>>
+@enduml

@@ -1,0 +1,203 @@
+# AgriMeteo : infrastructure, 7 microservices et frontend.
+# 1) copier .env.example en .env et choisir les mots de passe
+# 2) generer les jars : build-all.cmd (Windows) ou ./build-all.sh
+# 3) docker compose up -d --build
+name: agrimeteo
+
+x-service: &service
+  restart: unless-stopped
+  networks: [agrimeteo]
+
+x-env: &common-env
+  EUREKA_URL: http://eureka-server:8761/eureka/
+  KEYCLOAK_ISSUER: http://localhost:8080/realms/agrimeteo
+  KEYCLOAK_JWKS: http://keycloak:8080/realms/agrimeteo/protocol/openid-connect/certs
+  RABBITMQ_HOST: rabbitmq
+  RABBITMQ_USERNAME: ${RABBITMQ_USERNAME}
+  RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+  JAVA_TOOL_OPTIONS: -Xmx256m
+
+services:
+  # ---------- Infrastructure ----------
+  rabbitmq:
+    <<: *service
+    image: rabbitmq:3-management
+    hostname: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USERNAME}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+    ports: ["15672:15672"]
+    volumes: ["rabbitmq-data:/var/lib/rabbitmq"]
+    healthcheck: &hc
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 10s
+      timeout: 10s
+      retries: 20
+      start_period: 20s
+
+  keycloak:
+    <<: *service
+    image: quay.io/keycloak/keycloak:26.1.0
+    command: ["start-dev", "--import-realm", "--hostname=http://localhost:8080", "--hostname-backchannel-dynamic=true"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
+      GATEWAY_CLIENT_SECRET: ${GATEWAY_CLIENT_SECRET}
+      DEMO_ADMIN_PASSWORD: ${DEMO_ADMIN_PASSWORD}
+      DEMO_USER_PASSWORD: ${DEMO_USER_PASSWORD}
+    ports: ["8080:8080"]
+    volumes: ["./docker/keycloak:/opt/keycloak/data/import:ro"]
+
+  mongodb:
+    <<: *service
+    image: mongo:7
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: field
+      MONGO_INITDB_ROOT_PASSWORD: ${FIELD_DB_PASSWORD}
+    volumes: ["mongo-data:/data/db"]
+    healthcheck:
+      <<: *hc
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+
+  mysql:
+    <<: *service
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      USER_DB_PASSWORD: ${USER_DB_PASSWORD}
+      PEST_DB_PASSWORD: ${PEST_DB_PASSWORD}
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./docker/mysql/init.sh:/docker-entrypoint-initdb.d/init.sh:ro
+    healthcheck:
+      <<: *hc
+      # -h 127.0.0.1 : ne repond pas pendant la phase d'initialisation
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+
+  postgres:
+    <<: *service
+    image: postgres:16
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_ROOT_PASSWORD}
+      IRRIGATION_DB_PASSWORD: ${IRRIGATION_DB_PASSWORD}
+      NOTIFICATION_DB_PASSWORD: ${NOTIFICATION_DB_PASSWORD}
+      SENSOR_DB_PASSWORD: ${SENSOR_DB_PASSWORD}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./docker/postgres/init.sh:/docker-entrypoint-initdb.d/init.sh:ro
+    healthcheck:
+      <<: *hc
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+
+  eureka-server:
+    <<: *service
+    build: ./Backend/eureka-server
+    environment: { JAVA_TOOL_OPTIONS: -Xmx256m }
+    ports: ["8761:8761"]
+
+  # ---------- Microservices (aucun port publie : tout passe par la Gateway) ----------
+  field-management-service:
+    <<: *service
+    build: ./Backend/field-management-service
+    environment:
+      <<: *common-env
+      MONGODB_URI: mongodb://field:${FIELD_DB_PASSWORD}@mongodb:27017/agrimeteo_field_management?authSource=admin
+    depends_on: &deps
+      eureka-server: { condition: service_started }
+      rabbitmq: { condition: service_healthy }
+      mongodb: { condition: service_healthy }
+
+  user-service:
+    <<: *service
+    build: ./Backend/user-service
+    environment:
+      <<: *common-env
+      DB_HOST: mysql
+      DB_USERNAME: user_service
+      DB_PASSWORD: ${USER_DB_PASSWORD}
+    depends_on:
+      eureka-server: { condition: service_started }
+      mysql: { condition: service_healthy }
+
+  pest-management-service:
+    <<: *service
+    build: ./Backend/pest-management-service
+    environment:
+      <<: *common-env
+      DB_HOST: mysql
+      DB_USERNAME: pest_service
+      DB_PASSWORD: ${PEST_DB_PASSWORD}
+    depends_on:
+      eureka-server: { condition: service_started }
+      rabbitmq: { condition: service_healthy }
+      mysql: { condition: service_healthy }
+
+  weather-service:
+    <<: *service
+    build: ./Backend/weather-service
+    environment:
+      <<: *common-env
+      DB_URL: jdbc:h2:file:/data/weatherdb
+    volumes: ["weather-data:/data"]
+    depends_on:
+      eureka-server: { condition: service_started }
+      rabbitmq: { condition: service_healthy }
+
+  irrigation-service:
+    <<: *service
+    build: ./Backend/irrigation-service
+    environment:
+      <<: *common-env
+      DB_HOST: postgres
+      DB_USERNAME: irrigation
+      DB_PASSWORD: ${IRRIGATION_DB_PASSWORD}
+    depends_on: &pg-deps
+      eureka-server: { condition: service_started }
+      rabbitmq: { condition: service_healthy }
+      postgres: { condition: service_healthy }
+
+  notification-service:
+    <<: *service
+    build: ./Backend/notification-service
+    environment:
+      <<: *common-env
+      DB_HOST: postgres
+      DB_USERNAME: notification
+      DB_PASSWORD: ${NOTIFICATION_DB_PASSWORD}
+    depends_on: *pg-deps
+
+  sensor-service:
+    <<: *service
+    build: ./Backend/sensor-service
+    environment:
+      <<: *common-env
+      DB_HOST: postgres
+      DB_USERNAME: sensor
+      DB_PASSWORD: ${SENSOR_DB_PASSWORD}
+    depends_on: *pg-deps
+
+  # ---------- Acces ----------
+  api-gateway:
+    <<: *service
+    build: ./Backend/api-gateway
+    environment:
+      <<: *common-env
+      FIELD_STATIC_URL: http://field-management-service:8082
+    ports: ["8095:8095"]
+    depends_on: [eureka-server, keycloak]
+
+  frontend:
+    <<: *service
+    build: ./Frontend
+    ports: ["4200:80"]
+    depends_on: [api-gateway]
+
+networks:
+  agrimeteo:
+
+volumes:
+  rabbitmq-data:
+  mongo-data:
+  mysql-data:
+  postgres-data:
+  weather-data:

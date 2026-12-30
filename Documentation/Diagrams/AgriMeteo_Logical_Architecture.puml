@@ -1,0 +1,66 @@
+@startuml AgriMeteo_Logical_Architecture
+title AgriMeteo - Architecture logique
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam componentBackgroundColor #F5F8F3
+skinparam componentBorderColor #23613F
+skinparam databaseBackgroundColor #FFF6DC
+skinparam databaseBorderColor #A67C00
+
+[Frontend Angular] as ui
+[API Gateway\nroutage, JWT, circuit breaker] as gw
+[Keycloak\ncomptes, mots de passe, roles] as kc
+[Eureka\nannuaire] as eureka
+
+package "Microservices metier" {
+  [Field Management\nparcelles] as field
+  [Weather\nreleves et previsions] as weather
+  [Pest Management\nravageurs et risque] as pest
+  [Irrigation\nplans et recommandations] as irr
+  [Notification\nalertes et preferences] as notif
+  [Sensor & Telemetry\ncapteurs et mesures] as sensor
+  [User\nprofils] as user
+}
+database "MongoDB" as d1
+database "H2" as d2
+database "MySQL\npest_db" as d3
+database "PostgreSQL\nirrigation_db" as d4
+database "PostgreSQL\nnotification_db" as d5
+database "PostgreSQL\nsensor_db" as d6
+database "MySQL\nuser_db" as d7
+
+ui --> gw : REST
+ui --> kc : connexion
+gw ..> kc
+gw ..> eureka
+gw --> field
+gw --> user
+gw --> sensor
+
+field -[#C05A00,bold]-> weather : FieldConfigured\nFieldDeleted
+weather -[#C05A00,bold]-> pest : FieldWeatherUpdated
+pest -[#C05A00,bold]-> irr : PestRiskAssessed
+irr -[#C05A00,bold]-> notif : AlertReadyToSend
+notif -[#C05A00,bold]-> irr : NotificationSent
+sensor -[#C05A00,bold]-> irr : SensorReadingRecorded
+sensor -[#C05A00,bold]-> notif : SensorStatusChanged
+
+sensor -[#1F4E9E]-> field : OpenFeign\nGET /api/parcels/{id}
+pest -[#1F4E9E]-> field : OpenFeign
+irr -[#1F4E9E]-> field : OpenFeign
+irr -[#1F4E9E]-> sensor : OpenFeign\nGET /api/measurements/latest/{fieldId}
+
+field -- d1
+weather -- d2
+pest -- d3
+irr -- d4
+notif -- d5
+sensor -- d6
+user -- d7
+
+legend right
+  <color:#C05A00>**Orange**</color> : evenement RabbitMQ (exchange agrimeteo.events)
+  <color:#1F4E9E>**Bleu**</color> : appel synchrone OpenFeign
+  La Gateway route vers les 7 services (3 fleches dessinees).
+endlegend
+@enduml
