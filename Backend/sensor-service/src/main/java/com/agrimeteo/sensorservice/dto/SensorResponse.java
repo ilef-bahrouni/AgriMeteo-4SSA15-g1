@@ -11,7 +11,7 @@ public record SensorResponse(
         String code,
         SensorType type,
         String unit,
-        Long fieldId,
+        String fieldId,
         SensorStatus status,
         LocalDate installedAt
 ) {

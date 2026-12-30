@@ -11,7 +11,7 @@ public interface MeasurementRepository extends JpaRepository<Measurement, Long> 
 
     List<Measurement> findBySensorIdAndMeasuredAtBetweenOrderByMeasuredAtAsc(Long sensorId, Instant from, Instant to);
 
-    List<Measurement> findByFieldIdAndMeasuredAtBetweenOrderByMeasuredAtAsc(Long fieldId, Instant from, Instant to);
+    List<Measurement> findByFieldIdAndMeasuredAtBetweenOrderByMeasuredAtAsc(String fieldId, Instant from, Instant to);
 
     Optional<Measurement> findFirstBySensorIdOrderByMeasuredAtDesc(Long sensorId);
 

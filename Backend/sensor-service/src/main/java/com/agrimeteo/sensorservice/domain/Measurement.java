@@ -21,7 +21,7 @@ public class Measurement {
 
     /** Copie du fieldId du capteur pour interroger rapidement par parcelle. */
     @Column(name = "field_id", nullable = false)
-    private Long fieldId;
+    private String fieldId;
 
     @Column(name = "measure_value", nullable = false)
     private double value;
@@ -36,8 +36,8 @@ public class Measurement {
     public void setId(Long id) { this.id = id; }
     public Sensor getSensor() { return sensor; }
     public void setSensor(Sensor sensor) { this.sensor = sensor; }
-    public Long getFieldId() { return fieldId; }
-    public void setFieldId(Long fieldId) { this.fieldId = fieldId; }
+    public String getFieldId() { return fieldId; }
+    public void setFieldId(String fieldId) { this.fieldId = fieldId; }
     public double getValue() { return value; }
     public void setValue(double value) { this.value = value; }
     public String getUnit() { return unit; }

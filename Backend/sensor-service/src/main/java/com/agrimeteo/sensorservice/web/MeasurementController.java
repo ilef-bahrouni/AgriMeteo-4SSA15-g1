@@ -27,7 +27,7 @@ public class MeasurementController {
     @ApiResponse(responseCode = "200", description = "Humidite et temperature du sol les plus recentes")
     @ApiResponse(responseCode = "404", description = "Aucun capteur actif sur la parcelle")
     @GetMapping("/latest/{fieldId}")
-    public FieldConditionsResponse latest(@PathVariable Long fieldId) {
+    public FieldConditionsResponse latest(@PathVariable("fieldId") String fieldId) {
         return measurementService.latestForField(fieldId);
     }
 
@@ -36,9 +36,9 @@ public class MeasurementController {
     @ApiResponse(responseCode = "400", description = "Intervalle de dates invalide")
     @GetMapping("/history")
     public List<MeasurementResponse> history(
-            @RequestParam Long fieldId,
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant from,
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant to) {
+            @RequestParam("fieldId") String fieldId,
+            @RequestParam(name = "from", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant from,
+            @RequestParam(name = "to", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant to) {
         return measurementService.historyByField(fieldId, from, to);
     }
 
@@ -46,7 +46,7 @@ public class MeasurementController {
     @ApiResponse(responseCode = "200", description = "Mesure trouvee")
     @ApiResponse(responseCode = "404", description = "Mesure introuvable")
     @GetMapping("/{id}")
-    public MeasurementResponse get(@PathVariable Long id) {
+    public MeasurementResponse get(@PathVariable("id") Long id) {
         return measurementService.findById(id);
     }
 }

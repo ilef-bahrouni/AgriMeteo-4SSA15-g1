@@ -1,7 +1,8 @@
 package com.agrimeteo.sensorservice.exception;
 
-/** -> 404 Not Found */
+/** Traduite en 404 Not Found. */
 public class ResourceNotFoundException extends RuntimeException {
+
     public ResourceNotFoundException(String message) {
         super(message);
     }

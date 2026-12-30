@@ -8,7 +8,9 @@ import java.util.List;
 
 public interface SensorRepository extends JpaRepository<Sensor, Long> {
 
-    List<Sensor> findByFieldId(Long fieldId);
+    List<Sensor> findByFieldId(String fieldId);
+
+    List<Sensor> findByOwnerId(String ownerId);
 
     List<Sensor> findByStatus(SensorStatus status);
 

@@ -36,7 +36,7 @@ public class SensorController {
     @Operation(summary = "Lister les capteurs (filtre optionnel par parcelle)")
     @ApiResponse(responseCode = "200", description = "Liste des capteurs")
     @GetMapping
-    public List<SensorResponse> list(@Parameter(description = "Id de la parcelle") @RequestParam(required = false) Long fieldId) {
+    public List<SensorResponse> list(@Parameter(description = "Id de la parcelle") @RequestParam(name = "fieldId", required = false) String fieldId) {
         return sensorService.findAll(fieldId);
     }
 
@@ -44,7 +44,7 @@ public class SensorController {
     @ApiResponse(responseCode = "200", description = "Capteur trouve")
     @ApiResponse(responseCode = "404", description = "Capteur introuvable")
     @GetMapping("/{id}")
-    public SensorResponse get(@PathVariable Long id) {
+    public SensorResponse get(@PathVariable("id") Long id) {
         return sensorService.findById(id);
     }
 
@@ -66,7 +66,7 @@ public class SensorController {
     @ApiResponse(responseCode = "404", description = "Capteur introuvable")
     @ApiResponse(responseCode = "409", description = "Code de capteur deja utilise")
     @PutMapping("/{id}")
-    public SensorResponse update(@PathVariable Long id, @Valid @RequestBody SensorRequest request) {
+    public SensorResponse update(@PathVariable("id") Long id, @Valid @RequestBody SensorRequest request) {
         return sensorService.update(id, request);
     }
 
@@ -74,7 +74,7 @@ public class SensorController {
     @ApiResponse(responseCode = "204", description = "Capteur supprime")
     @ApiResponse(responseCode = "404", description = "Capteur introuvable")
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
+    public ResponseEntity<Void> delete(@PathVariable("id") Long id) {
         sensorService.delete(id);
         return ResponseEntity.noContent().build();
     }
@@ -87,7 +87,7 @@ public class SensorController {
     @ApiResponse(responseCode = "404", description = "Capteur introuvable")
     @ApiResponse(responseCode = "409", description = "Capteur INACTIF")
     @PostMapping("/{id}/measurements")
-    public ResponseEntity<MeasurementResponse> addMeasurement(@PathVariable Long id,
+    public ResponseEntity<MeasurementResponse> addMeasurement(@PathVariable("id") Long id,
                                                               @Valid @RequestBody MeasurementRequest request) {
         MeasurementResponse created = measurementService.record(id, request);
         URI location = ServletUriComponentsBuilder.fromCurrentContextPath()
@@ -100,10 +100,10 @@ public class SensorController {
     @ApiResponse(responseCode = "404", description = "Capteur introuvable")
     @GetMapping("/{id}/measurements")
     public List<MeasurementResponse> history(
-            @PathVariable Long id,
+            @PathVariable("id") Long id,
             @Parameter(example = "2026-12-01T00:00:00Z") @RequestParam(required = false)
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant from,
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant to) {
+            @RequestParam(name = "to", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant to) {
         return measurementService.historyBySensor(id, from, to);
     }
 }

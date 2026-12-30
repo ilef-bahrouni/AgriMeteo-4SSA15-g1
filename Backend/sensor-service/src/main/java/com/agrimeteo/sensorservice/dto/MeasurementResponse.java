@@ -8,7 +8,7 @@ import java.time.Instant;
 public record MeasurementResponse(
         Long id,
         Long sensorId,
-        Long fieldId,
+        String fieldId,
         SensorType type,
         double value,
         String unit,

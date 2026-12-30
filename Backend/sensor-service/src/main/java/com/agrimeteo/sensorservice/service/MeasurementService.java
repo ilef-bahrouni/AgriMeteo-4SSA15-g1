@@ -8,6 +8,9 @@ import com.agrimeteo.sensorservice.dto.FieldConditionsResponse;
 import com.agrimeteo.sensorservice.dto.MeasurementRequest;
 import com.agrimeteo.sensorservice.dto.MeasurementResponse;
 import com.agrimeteo.sensorservice.exception.ConflictException;
+import com.agrimeteo.sensorservice.messaging.EventPublisher;
+import com.agrimeteo.sensorservice.messaging.SensorReadingRecorded;
+import com.agrimeteo.sensorservice.security.CurrentUser;
 import com.agrimeteo.sensorservice.exception.ResourceNotFoundException;
 import com.agrimeteo.sensorservice.repository.MeasurementRepository;
 import com.agrimeteo.sensorservice.repository.SensorRepository;
@@ -27,19 +30,34 @@ public class MeasurementService {
     private final MeasurementRepository measurementRepository;
     private final SensorRepository sensorRepository;
     private final SensorService sensorService;
+    private final EventPublisher publisher;
+    private final CurrentUser currentUser;
 
     public MeasurementService(MeasurementRepository measurementRepository,
                               SensorRepository sensorRepository,
-                              SensorService sensorService) {
+                              SensorService sensorService,
+                              EventPublisher publisher,
+                              CurrentUser currentUser) {
+        this.publisher = publisher;
+        this.currentUser = currentUser;
         this.measurementRepository = measurementRepository;
         this.sensorRepository = sensorRepository;
         this.sensorService = sensorService;
     }
 
+    /** Mesure envoyee par l'API : le capteur doit appartenir a l'utilisateur. */
     public MeasurementResponse record(Long sensorId, MeasurementRequest req) {
-        Sensor sensor = sensorService.getEntity(sensorId);
+        return save(sensorService.getOwned(sensorId), sensorId, req);
+    }
+
+    /** Mesure du simulateur interne (pas d'utilisateur connecte). */
+    public MeasurementResponse recordSimulated(Long sensorId, MeasurementRequest req) {
+        return save(sensorService.getEntity(sensorId), sensorId, req);
+    }
+
+    private MeasurementResponse save(Sensor sensor, Long sensorId, MeasurementRequest req) {
         if (sensor.getStatus() != SensorStatus.ACTIF) {
-            throw new ConflictException("Le capteur " + sensorId + " est INACTIF : il ne peut pas envoyer de mesure.");
+            throw new ConflictException("Le capteur " + sensorId + " n'est pas ACTIF : il ne peut pas envoyer de mesure.");
         }
         Measurement m = new Measurement();
         m.setSensor(sensor);
@@ -47,20 +65,26 @@ public class MeasurementService {
         m.setValue(req.value());
         m.setUnit(sensor.getType().getUnit());
         m.setMeasuredAt(req.measuredAt() != null ? req.measuredAt() : Instant.now());
-        // TODO (integration Ala) : si HUMIDITE_SOL < seuil -> publier une alerte (Kafka) vers Notification
-        return MeasurementResponse.from(measurementRepository.save(m));
+        Measurement saved = measurementRepository.save(m);
+        publisher.publish("sensor.reading.recorded", "SensorReadingRecorded", new SensorReadingRecorded(
+                sensorId, sensor.getType().name(), saved.getFieldId(), sensor.getOwnerId(), saved.getValue(),
+                saved.getUnit(), saved.getMeasuredAt()));
+        return MeasurementResponse.from(saved);
     }
 
     @Transactional(readOnly = true)
     public MeasurementResponse findById(Long id) {
         return measurementRepository.findById(id)
-                .map(MeasurementResponse::from)
+                .map(m -> {
+                    currentUser.checkOwner(m.getSensor().getOwnerId());
+                    return MeasurementResponse.from(m);
+                })
                 .orElseThrow(() -> new ResourceNotFoundException("Mesure " + id + " introuvable."));
     }
 
     @Transactional(readOnly = true)
     public List<MeasurementResponse> historyBySensor(Long sensorId, Instant from, Instant to) {
-        sensorService.getEntity(sensorId); // 404 si le capteur n'existe pas
+        sensorService.getOwned(sensorId); // 404 si absent, 403 s'il appartient a un autre
         Instant[] range = range(from, to);
         return measurementRepository
                 .findBySensorIdAndMeasuredAtBetweenOrderByMeasuredAtAsc(sensorId, range[0], range[1])
@@ -68,8 +92,9 @@ public class MeasurementService {
     }
 
     @Transactional(readOnly = true)
-    public List<MeasurementResponse> historyByField(Long fieldId, Instant from, Instant to) {
+    public List<MeasurementResponse> historyByField(String fieldId, Instant from, Instant to) {
         Instant[] range = range(from, to);
+        sensorRepository.findByFieldId(fieldId).forEach(s -> currentUser.checkOwner(s.getOwnerId()));
         return measurementRepository
                 .findByFieldIdAndMeasuredAtBetweenOrderByMeasuredAtAsc(fieldId, range[0], range[1])
                 .stream().map(MeasurementResponse::from).toList();
@@ -77,13 +102,14 @@ public class MeasurementService {
 
     /** Dernieres valeurs connues d'une parcelle : utilise par Irrigation Service. */
     @Transactional(readOnly = true)
-    public FieldConditionsResponse latestForField(Long fieldId) {
+    public FieldConditionsResponse latestForField(String fieldId) {
         List<Sensor> sensors = sensorRepository.findByFieldId(fieldId).stream()
                 .filter(s -> s.getStatus() == SensorStatus.ACTIF)
                 .toList();
         if (sensors.isEmpty()) {
             throw new ResourceNotFoundException("Aucun capteur actif sur la parcelle " + fieldId + ".");
         }
+        currentUser.checkOwner(sensors.getFirst().getOwnerId());
         Optional<Measurement> moisture = latestOfType(sensors, SensorType.HUMIDITE_SOL);
         Optional<Measurement> temperature = latestOfType(sensors, SensorType.TEMPERATURE_SOL);
         Instant measuredAt = moisture.map(Measurement::getMeasuredAt)
@@ -92,6 +118,8 @@ public class MeasurementService {
         return new FieldConditionsResponse(fieldId,
                 moisture.map(Measurement::getValue).orElse(null),
                 temperature.map(Measurement::getValue).orElse(null),
+                latestOfType(sensors, SensorType.HUMIDITE_AIR).map(Measurement::getValue).orElse(null),
+                latestOfType(sensors, SensorType.TEMPERATURE_AIR).map(Measurement::getValue).orElse(null),
                 measuredAt);
     }
 

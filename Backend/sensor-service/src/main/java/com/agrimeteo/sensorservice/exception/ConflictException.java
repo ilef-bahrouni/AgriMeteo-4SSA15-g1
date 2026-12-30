@@ -1,7 +1,8 @@
 package com.agrimeteo.sensorservice.exception;
 
-/** -> 409 Conflict : la requete est valide mais contredit l'etat actuel des donnees. */
+/** Traduite en 409 Conflict. */
 public class ConflictException extends RuntimeException {
+
     public ConflictException(String message) {
         super(message);
     }

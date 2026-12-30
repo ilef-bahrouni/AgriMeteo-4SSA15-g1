@@ -21,7 +21,11 @@ public class Sensor {
 
     /** Identifiant de la parcelle dans Field Management (pas de cle etrangere : autre base). */
     @Column(name = "field_id", nullable = false)
-    private Long fieldId;
+    private String fieldId;
+
+    /** Proprietaire de la parcelle (nom d'utilisateur Keycloak). */
+    @Column(name = "owner_id", nullable = false, length = 100)
+    private String ownerId;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
@@ -36,8 +40,11 @@ public class Sensor {
     public void setCode(String code) { this.code = code; }
     public SensorType getType() { return type; }
     public void setType(SensorType type) { this.type = type; }
-    public Long getFieldId() { return fieldId; }
-    public void setFieldId(Long fieldId) { this.fieldId = fieldId; }
+    public String getOwnerId() { return ownerId; }
+    public void setOwnerId(String ownerId) { this.ownerId = ownerId; }
+
+    public String getFieldId() { return fieldId; }
+    public void setFieldId(String fieldId) { this.fieldId = fieldId; }
     public SensorStatus getStatus() { return status; }
     public void setStatus(SensorStatus status) { this.status = status; }
     public LocalDate getInstalledAt() { return installedAt; }

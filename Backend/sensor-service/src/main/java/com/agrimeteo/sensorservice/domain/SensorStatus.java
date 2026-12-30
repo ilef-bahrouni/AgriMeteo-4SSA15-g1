@@ -2,5 +2,6 @@ package com.agrimeteo.sensorservice.domain;
 
 public enum SensorStatus {
     ACTIF,
-    INACTIF
+    INACTIF,
+    EN_PANNE
 }
