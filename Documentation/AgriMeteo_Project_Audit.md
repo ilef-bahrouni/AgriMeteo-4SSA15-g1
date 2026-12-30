@@ -65,7 +65,7 @@ Source: `Presentation_MiniProjet_AWD_2026_2027`, module sheet, workshops.
 |---|---|---|
 | Eureka | 8761 | None |
 | API Gateway | 8095 | None |
-| Keycloak | 8080 | Its own |
+| Keycloak | 8180 | Its own |
 | RabbitMQ | 5672 / 15672 | None |
 | Field Management | 8082 | MongoDB |
 | User | 8083 | MySQL |

@@ -63,5 +63,6 @@ Ces coefficients sont des valeurs de démonstration, pas des conseils agronomiqu
 | Une seule version de Spring Boot | L'équipe en avait quatre ; 4.1.3 était déjà celle de Field et de la Gateway |
 | `fieldId` en texte partout | Field utilise MongoDB ; Sensor et Irrigation attendaient un nombre |
 | `userId` = nom d'utilisateur Keycloak | Présent dans chaque JWT, lisible dans les événements |
+| Frontend sur 4300, Keycloak sur 8180 | 4200 et 8080 sont souvent occupés (Angular, Oracle, Tomcat) |
 | Weather sur le port 8088 | 8086 était déjà pris par Sensor |
 | `PestRiskAssessed` contient la météo | Irrigation n'a pas à rappeler Weather |

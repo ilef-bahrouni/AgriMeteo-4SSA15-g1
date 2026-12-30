@@ -4,7 +4,7 @@
 
 - Docker Desktop démarré, avec environ 6 Go de mémoire disponibles.
 - Un JDK 21 (`JAVA_HOME` défini).
-- Les ports 4200, 8080, 8095, 8761 et 15672 libres.
+- Les ports 4300, 8180, 8095, 8761 et 15672 libres.
 
 ## Démarrer
 
@@ -25,17 +25,17 @@ Dans `.env`, remplacez chaque valeur `changeme` par un mot de passe en lettres e
 
 | Page | Adresse | Compte |
 |---|---|---|
-| Application | http://localhost:4200 | `ahmed` (admin) ou `amine` (agriculteur) |
+| Application | http://localhost:4300 | `ahmed` (admin) ou `amine` (agriculteur) |
 | Swagger de tous les services | http://localhost:8095/swagger-ui.html | Coller un token |
 | Eureka | http://localhost:8761 | Aucun |
 | RabbitMQ | http://localhost:15672 | `RABBITMQ_USERNAME` |
-| Keycloak | http://localhost:8080 | `KEYCLOAK_ADMIN` |
+| Keycloak | http://localhost:8180 | `KEYCLOAK_ADMIN` |
 
 Mots de passe d'ahmed et d'amine : `DEMO_ADMIN_PASSWORD` et `DEMO_USER_PASSWORD` dans `.env`.
 
 ## Obtenir un token dans Postman
 
-`POST http://localhost:8080/realms/agrimeteo/protocol/openid-connect/token`, corps `x-www-form-urlencoded` :
+`POST http://localhost:8180/realms/agrimeteo/protocol/openid-connect/token`, corps `x-www-form-urlencoded` :
 
 | Clé | Valeur |
 |---|---|

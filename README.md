@@ -45,7 +45,7 @@ build-all.cmd
 docker compose up -d --build
 ```
 
-Remplacez chaque `changeme` dans `.env`, puis ouvrez http://localhost:4200. Comptes de démonstration : `ahmed` (admin) et `amine` (agriculteur), avec les mots de passe choisis dans `.env`.
+Remplacez chaque `changeme` dans `.env`, puis ouvrez http://localhost:4300. Comptes de démonstration : `ahmed` (admin) et `amine` (agriculteur), avec les mots de passe choisis dans `.env`.
 
 Détails et dépannage : [guide de démarrage](Documentation/AgriMeteo_Deployment_Guide.md).
 

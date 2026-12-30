@@ -14,8 +14,8 @@ node "Poste client" as client {
 cloud "Open-Meteo\n(API externe)" as openmeteo
 
 node "Machine Docker (docker compose, reseau agrimeteo)" as host {
-  node "frontend\nnginx :4200" as front
-  node "keycloak :8080\nrealm agrimeteo" as kc
+  node "frontend\nnginx :4300" as front
+  node "keycloak :8180\nrealm agrimeteo" as kc
   node "api-gateway :8095" as gw
   node "eureka-server :8761" as eureka
   queue "rabbitmq\nAMQP 5672 (interne)\nconsole :15672" as mq
