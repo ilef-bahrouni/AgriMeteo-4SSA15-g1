@@ -57,7 +57,8 @@ Docker Compose attend que RabbitMQ et les bases soient prêts, puis lance les se
 | 503 juste après le démarrage | Attendre que le service soit `UP` dans Eureka |
 | 401 avec un token | Token expiré (5 minutes) : en demander un nouveau |
 | Mot de passe refusé après un changement de `.env` | Les bases gardent l'ancien : `docker compose down -v`, puis relancer (**efface toutes les données**) |
-| Port déjà utilisé | Arrêter XAMPP, RabbitMQ ou l'autre programme qui l'occupe |
+| Port 15672 déjà utilisé par un RabbitMQ local | Ajouter `RABBITMQ_UI_PORT=15673` dans `.env` |
+| Autre port déjà utilisé | Arrêter XAMPP ou l'autre programme qui l'occupe |
 | Voir les logs d'un service | `docker compose logs -f weather-service` |
 
 `docker compose down` recrée ensuite Keycloak à partir du fichier du realm : les comptes créés par inscription sont perdus.
