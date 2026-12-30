@@ -13,7 +13,7 @@ import urllib.parse
 import urllib.request
 
 GATEWAY = os.getenv("GATEWAY_URL", "http://localhost:8095")
-KEYCLOAK = os.getenv("KEYCLOAK_URL", "http://localhost:8080")
+KEYCLOAK = os.getenv("KEYCLOAK_URL", "http://localhost:8180")
 results = []
 
 

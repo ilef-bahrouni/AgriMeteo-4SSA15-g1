@@ -10,7 +10,7 @@ x-service: &service
 
 x-env: &common-env
   EUREKA_URL: http://eureka-server:8761/eureka/
-  KEYCLOAK_ISSUER: http://localhost:8080/realms/agrimeteo
+  KEYCLOAK_ISSUER: http://localhost:8180/realms/agrimeteo
   KEYCLOAK_JWKS: http://keycloak:8080/realms/agrimeteo/protocol/openid-connect/certs
   RABBITMQ_HOST: rabbitmq
   RABBITMQ_USERNAME: ${RABBITMQ_USERNAME}
@@ -38,14 +38,14 @@ services:
   keycloak:
     <<: *service
     image: quay.io/keycloak/keycloak:26.1.0
-    command: ["start-dev", "--import-realm", "--hostname=http://localhost:8080", "--hostname-backchannel-dynamic=true"]
+    command: ["start-dev", "--import-realm", "--hostname=http://localhost:8180", "--hostname-backchannel-dynamic=true"]
     environment:
       KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN}
       KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
       GATEWAY_CLIENT_SECRET: ${GATEWAY_CLIENT_SECRET}
       DEMO_ADMIN_PASSWORD: ${DEMO_ADMIN_PASSWORD}
       DEMO_USER_PASSWORD: ${DEMO_USER_PASSWORD}
-    ports: ["8080:8080"]
+    ports: ["8180:8080"]
     volumes: ["./docker/keycloak:/opt/keycloak/data/import:ro"]
 
   mongodb:
@@ -189,7 +189,7 @@ services:
   frontend:
     <<: *service
     build: ./Frontend
-    ports: ["4200:80"]
+    ports: ["4300:80"]
     depends_on: [api-gateway]
 
 networks:
