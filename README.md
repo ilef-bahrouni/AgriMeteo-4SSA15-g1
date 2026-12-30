@@ -13,7 +13,7 @@ The project is based on a microservices architecture, with an Angular frontend a
 - **Backend:** Spring Boot
 - **Architecture:** Microservices
 - **Database:** PostgreSQL
-
+ 
 ## ⚙️ Technologies Used
 
 ### Frontend
