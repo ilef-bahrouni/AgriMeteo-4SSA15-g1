@@ -36,6 +36,6 @@ public class ParcelRequest {
     @NotBlank(message = "Crop type is required")
     private String cropType;
 
-    @NotBlank(message = "Owner ID is required")
+    // Utilisateur connecte par defaut ; seul un admin peut choisir un autre proprietaire
     private String ownerId;
 }

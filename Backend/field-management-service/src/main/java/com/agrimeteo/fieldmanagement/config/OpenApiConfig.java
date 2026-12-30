@@ -1,7 +1,10 @@
 package com.agrimeteo.fieldmanagement.config;
 
+import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Info;
+import io.swagger.v3.oas.models.security.SecurityRequirement;
+import io.swagger.v3.oas.models.security.SecurityScheme;
 import io.swagger.v3.oas.models.servers.Server;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -12,16 +15,12 @@ import java.util.List;
 public class OpenApiConfig {
 
     @Bean
-    public OpenAPI fieldManagementOpenAPI() {
+    public OpenAPI openAPI() {
         return new OpenAPI()
-                .info(new Info()
-                        .title("AgriMeteo - Field Management Service")
-                        .version("1.0.0")
-                        .description("REST API for agricultural parcel management"))
-                .servers(List.of(
-                        new Server()
-                                .url("/")
-                                .description("Current API server")
-                ));
+                .info(new Info().title("AgriMeteo - Field Management").version("1.0.0").description("Gestion des parcelles agricoles"))
+                .servers(List.of(new Server().url("/")))
+                .addSecurityItem(new SecurityRequirement().addList("bearer"))
+                .components(new Components().addSecuritySchemes("bearer", new SecurityScheme()
+                        .type(SecurityScheme.Type.HTTP).scheme("bearer").bearerFormat("JWT")));
     }
 }
