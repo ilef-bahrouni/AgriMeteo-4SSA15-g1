@@ -10,16 +10,20 @@ Date : 30 décembre 2026.
 | Tests automatiques Maven | 19 sur 19 |
 | Test de bout en bout par la Gateway (`tests/e2e_test.py`) | 121 vérifications sur 121 |
 | Parcours dans un navigateur (Chromium) | Réussi |
-| Construction des 9 images Java avec leur Dockerfile | Réussie, avec une image de base équivalente |
-| Syntaxe de `docker-compose.yml` | Valide |
+| Construction des 10 images Docker | Réussie (Docker Desktop, Windows) |
+| Démarrage complet avec `docker compose up` | 15 conteneurs démarrés |
 
 ## Environnement
 
-| Composant | Utilisé pendant le test |
-|---|---|
-| Keycloak 26.1.0, RabbitMQ 3.12, PostgreSQL 16, MySQL 8.0 | Réels, sans conteneur |
-| MongoDB | **Remplacé** par `mongo-java-server`, un serveur de test en mémoire |
-| Météo | Données marquées `SIMULATION` : Open-Meteo n'était pas joignable |
+Le test de bout en bout a été exécuté deux fois avec le même résultat :
+
+| Composant | Avec Docker Compose (Windows) | Sans conteneur (Linux) |
+|---|---|---|
+| Keycloak 26.1.0, RabbitMQ, PostgreSQL 16, MySQL 8.0 | Réels | Réels |
+| MongoDB | Réel (`mongo:7`) | Remplacé par `mongo-java-server` |
+| Météo | Données réelles d'Open-Meteo | Données marquées `SIMULATION` |
+
+Le parcours dans le navigateur et les pannes ci-dessous ont été testés sans conteneur.
 
 ## Ce que couvre le test de bout en bout
 
@@ -42,9 +46,7 @@ Date : 30 décembre 2026.
 
 ## Non vérifié
 
-- **Le démarrage complet avec `docker compose up`.** À faire avant la soutenance.
-- MongoDB réel et données réelles d'Open-Meteo.
-- L'image Docker du frontend.
+- Le parcours complet dans le navigateur avec la version Docker : seul le chargement de la page et la redirection vers Keycloak ont été observés.
 - Le load balancing avec deux instances et l'algorithme Random.
 - La montée en charge.
 

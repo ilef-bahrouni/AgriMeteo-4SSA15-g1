@@ -15,8 +15,8 @@ Légende : **OK** = vérifié par un test ; **À vérifier** = réalisé, mais p
 | Dead-letter queue et doublons | OK | Console RabbitMQ, tests automatiques |
 | Frontend relié à la Gateway | OK | Ajouter, modifier, supprimer une parcelle |
 | Diagrammes UML | OK | `Documentation/Diagrams/images` |
-| Dockerfiles | OK pour Java | `docker build` |
-| Démarrage par `docker compose` | À vérifier | Guide de démarrage |
+| Dockerfiles | OK | `docker compose build` |
+| Démarrage par `docker compose` | OK | `docker compose ps` : 15 conteneurs |
 | Load balancing Random | À vérifier | `LB_ALGORITHM: random` et deux instances |
 | Outil de gestion de projet | À faire par l'équipe | GitHub Projects ou Trello |
 | Commits de chaque membre | À faire par l'équipe | Historique Git |
